@@ -10,16 +10,6 @@
   environment:
     HOME: /home/reticulum
 
-- name: Resolve reticulum uid/gid for generated files
-  ansible.builtin.getent:
-    database: passwd
-    key: reticulum
-
-- name: Record reticulum uid/gid
-  ansible.builtin.set_fact:
-    rrcpd_owner_uid: "{{ getent_passwd['reticulum'][1] }}"
-    rrcpd_owner_gid: "{{ getent_passwd['reticulum'][2] }}"
-
 - name: Ensure rrcpd state directories exist
   ansible.builtin.file:
     path: "{{ rrcpd_spool }}/{{ item }}"
@@ -77,8 +67,6 @@
       --ignore '{{ rrcpd_ignore }}'
       --work-bytes {{ rrcpd_work_bytes }}
       --releases-bytes {{ rrcpd_releases_bytes }}
-      --owner-uid {{ rrcpd_owner_uid }}
-      --owner-gid {{ rrcpd_owner_gid }}
       --no-restart
       {{ ('--peer ' + rrcpd_peer) if (rrcpd_peer | length > 0) else '' }}
       {{ ('--boat-root ' + rrcpd_boat_root) if (rrcpd_mode == 'boat') else ('--rngit-config ' + rrcpd_rngit_config + ' --origin-hash ' + rrcpd_rngit_origin_hash + ((' --release-dirs ' + (rrcpd_release_dirs | join(','))) if (rrcpd_release_dirs | length > 0) else '')) if (rrcpd_mode == 'vps') else '' }}
