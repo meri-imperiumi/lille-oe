@@ -41,6 +41,27 @@
     group: reticulum
     mode: "0775"
 
+- name: Ensure RNS custom interfaces directory exists
+  ansible.builtin.file:
+    path: "{{ rns_home }}/.reticulum/interfaces"
+    state: directory
+    owner: reticulum
+    group: reticulum
+    mode: "0775"
+
+- name: Deploy RNS custom WebSocket interface modules
+  # From bergie/rnsWebsocketInterface branch 161 (TLS support, RNS 1.6.x compat)
+  ansible.builtin.copy:
+    src: "interfaces/{{ item }}"
+    dest: "{{ rns_home }}/.reticulum/interfaces/{{ item }}"
+    owner: reticulum
+    group: reticulum
+    mode: "0664"
+  loop:
+    - WebSocketServerInterface.py
+    - WebSocketClientInterface.py
+  notify: Restart rngit
+
 - name: Deploy RNS configuration
   ansible.builtin.template:
     src: reticulum-config.j2

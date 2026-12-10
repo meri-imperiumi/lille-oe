@@ -8,6 +8,8 @@ Restart=always
 RestartSec=3
 User=reticulum
 Group=reticulum
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 ExecStart={{ rns_rngit_execstart }}
 
 [Install]
