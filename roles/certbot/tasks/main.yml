@@ -1,0 +1,46 @@
+---
+- name: Install certbot
+  ansible.builtin.apt:
+    name: certbot
+    state: present
+
+- name: Check for existing certificate
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ certbot_domains[0] }}/fullchain.pem"
+  register: certbot_existing_cert
+
+- name: Issue certificate (standalone)
+  ansible.builtin.command:
+    cmd: >
+      certbot certonly --standalone --non-interactive
+      --key-type ecdsa
+      {% for domain in certbot_domains %}-d {{ domain }} {% endfor %}
+      {{ ('--email ' + certbot_email) if certbot_email | length > 0 else '--register-unsafely-without-email' }}
+      --agree-tos
+      --pre-hook "{{ certbot_pre_hook }}"
+      --post-hook "{{ certbot_post_hook }}"
+  when: not certbot_existing_cert.stat.exists and not ansible_check_mode
+  register: certbot_issuance
+
+- name: Ensure renewal pre hook is configured
+  ansible.builtin.lineinfile:
+    path: "/etc/letsencrypt/renewal/{{ certbot_domains[0] }}.conf"
+    line: "pre_hook = {{ certbot_pre_hook }}"
+    insertafter: '^\[renewalparams\]'
+  when: certbot_existing_cert.stat.exists
+  notify: Restart rngit
+
+- name: Ensure renewal post hook is configured
+  ansible.builtin.lineinfile:
+    path: "/etc/letsencrypt/renewal/{{ certbot_domains[0] }}.conf"
+    line: "post_hook = {{ certbot_post_hook }}"
+    insertafter: '^\[renewalparams\]'
+  when: certbot_existing_cert.stat.exists
+  notify: Restart rngit
+
+- name: Enable certbot renewal timer
+  ansible.builtin.systemd:
+    name: certbot.timer
+    state: started
+    enabled: true
+  when: not ansible_check_mode

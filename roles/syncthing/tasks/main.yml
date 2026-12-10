@@ -1,0 +1,52 @@
+---
+- name: Install syncthing
+  ansible.builtin.apt:
+    name: syncthing
+    state: present
+
+- name: Ensure syncthing service user exists
+  ansible.builtin.user:
+    name: "{{ syncthing_service_user }}"
+    shell: /usr/sbin/nologin
+    create_home: true
+  when: syncthing_create_user | bool
+
+- name: Deploy syncthing system service
+  ansible.builtin.template:
+    src: syncthing.service.j2
+    dest: /etc/systemd/system/syncthing.service
+    mode: "0644"
+  notify:
+    - Systemd reload
+    - Restart syncthing
+
+- name: Enable and start syncthing service
+  ansible.builtin.systemd:
+    name: syncthing.service
+    state: started
+    enabled: true
+  when: not ansible_check_mode
+
+- name: Install awscli for S3 upload
+  ansible.builtin.apt:
+    name: awscli
+    state: present
+  when: syncthing_upload_timer | bool
+
+- name: Deploy S3 upload service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - bergie-iki-fi-upload.service
+    - bergie-iki-fi-upload.timer
+  notify: Systemd reload
+  when: syncthing_upload_timer | bool
+
+- name: Enable S3 upload timer
+  ansible.builtin.systemd:
+    name: bergie-iki-fi-upload.timer
+    state: started
+    enabled: true
+  when: syncthing_upload_timer | bool and not ansible_check_mode

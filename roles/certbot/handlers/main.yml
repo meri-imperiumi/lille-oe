@@ -1,0 +1,5 @@
+---
+- name: Restart rngit
+  ansible.builtin.systemd:
+    name: rngit.service
+    state: restarted

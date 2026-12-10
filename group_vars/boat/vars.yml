@@ -49,6 +49,13 @@ rns_rngit_config:
     public: "r:all, adm:bergie_mba, adm:bergie_termux, p:pi_termux, i:pi_termux, p:pi_mba, i:pi_mba, rw:bergie_development, p:pi_development, i:pi_development"
     internal: "adm:bergie_mba, adm:bergie_termux, rw:bergie_development, i:pi_termux, i:pi_mba, i:pi_development, r:pi_termux, r:pi_mba, r:pi_development, p:pi_termux, p:pi_mba, p:pi_development"
 
+# Syncthing runs as the pi user (hand-paired config in /home/pi/.config/syncthing
+# stays as documented hand-state)
+syncthing_service_user: pi
+syncthing_create_user: false
+syncthing_serve_args: ""
+syncthing_upload_timer: false
+
 rns_interfaces:
   - name: Default Interface
     type: AutoInterface

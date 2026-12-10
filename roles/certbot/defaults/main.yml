@@ -1,0 +1,16 @@
+---
+# Let's Encrypt certificates — the RNS WebSocket interface terminates TLS on
+# port 443 with these certs, and certbot's standalone authenticator needs the
+# same port for challenges, so renewals stop/start the RNS shared instance
+# (rngit) around issuance via pre/post hooks.
+
+certbot_domains:
+  - cloud.lille-oe.de
+# Live ACME account has no contact email; rebuilds match with
+# --register-unsafely-without-email unless certbot_email is set
+certbot_email: ""
+
+# Hooks recorded in the renewal config: standalone needs port 443, which the
+# RNS shared instance (rngit) holds
+certbot_pre_hook: "systemctl stop rngit"
+certbot_post_hook: "systemctl start rngit"

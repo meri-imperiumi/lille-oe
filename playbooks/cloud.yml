@@ -40,6 +40,10 @@
   roles:
     - role: rns
       tags: [rns]
+    - role: certbot
+      tags: [certbot]
+    - role: syncthing
+      tags: [syncthing]
     - role: rrcpd
       tags: [rrcpd]
       vars:

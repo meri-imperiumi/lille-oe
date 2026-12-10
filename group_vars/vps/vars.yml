@@ -42,6 +42,18 @@ rns_rngit_config:
     mirror: "r:all, adm:bergie_mba, adm:bergie_phone"
     internal: "adm:bergie_mba, adm:bergie_phone"
 
+# Syncthing hub: own service user, hand-paired config in
+# /home/syncthing/.local/state/syncthing/config.xml stays as documented
+# hand-state; uploads blog pictures to S3 (credentials expire with the
+# session — refresh with aws login, or migrate to a long-lived key)
+syncthing_service_user: syncthing
+syncthing_create_user: true
+syncthing_serve_args: "--no-default-folder --no-browser --no-restart"
+syncthing_upload_timer: true
+syncthing_upload_paths:
+  - name: Bergie-Blog-Pictures
+    s3: s3://bergie-iki-fi
+
 # The systemd unit activates the venv through a wrapper script (keeps
 # git-remote-rns on PATH for git subprocesses spawned by rngit)
 rns_rngit_execstart: /home/reticulum/rngit.bash

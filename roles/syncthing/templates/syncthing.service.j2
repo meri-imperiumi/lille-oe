@@ -1,0 +1,14 @@
+[Unit]
+Description=Syncthing Server
+Wants=network-online.target
+
+[Service]
+Type=exec
+Restart=always
+RestartSec=15s
+User={{ syncthing_service_user }}
+Group={{ syncthing_service_user }}
+ExecStart=/usr/bin/syncthing{{ (' serve ' + syncthing_serve_args) if syncthing_serve_args | length > 0 else ' serve' }}
+
+[Install]
+WantedBy=multi-user.target

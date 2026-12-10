@@ -1,0 +1,9 @@
+---
+- name: Systemd reload
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart syncthing
+  ansible.builtin.systemd:
+    name: syncthing.service
+    state: restarted

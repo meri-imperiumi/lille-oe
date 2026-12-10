@@ -1,0 +1,21 @@
+---
+# Syncthing — package + system service unit only (option B).
+# The pairing config (folders, devices) in each user's config.xml is
+# deliberately left as hand-managed state: it encodes device identities and
+# folder sharing that Ansible should not regenerate.
+# The VPS additionally runs the bergie-iki-fi S3 upload timer (see
+# syncthing_upload_timer vars).
+
+syncthing_service_user: syncthing
+# The pi keeps its Default Folder, so no flags; hubs use the minimal serve set
+syncthing_serve_args: "--no-default-folder --no-browser --no-restart"
+# Create the service user (VPS); NAS/PI run it as the existing pi user
+syncthing_create_user: true
+
+# bergie-iki-fi S3 upload timer (VPS only) — needs awscli and credentials in
+# the service user's ~/.aws (currently session-based; refresh with aws login
+# or migrate to a long-lived key stored in sops)
+syncthing_upload_timer: false
+syncthing_upload_paths:
+  - name: Bergie-Blog-Pictures
+    s3: s3://bergie-iki-fi

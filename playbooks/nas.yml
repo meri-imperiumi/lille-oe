@@ -110,6 +110,8 @@
           read: "{{ rrcpd_secrets.rrcpd_boat_read_grant }}"
           write: "{{ rrcpd_secrets.rrcpd_boat_write_grant }}"
           admin: "{{ rrcpd_secrets.rrcpd_boat_admin_grant }}"
+    - role: syncthing
+      tags: [syncthing]
     - alphanodes.setup.systemd_timer
     - ansible-role-systemd
   tasks:

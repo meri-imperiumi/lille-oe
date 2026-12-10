@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync blog images to S3
+
+[Service]
+Type=oneshot
+User={{ syncthing_service_user }}
+Group={{ syncthing_service_user }}
+{% for path in syncthing_upload_paths %}
+ExecStart=aws s3 sync {{ syncthing_service_user_home | default('/home/' + syncthing_service_user) }}/{{ path.name }} {{ path.s3 }}
+{% endfor %}
