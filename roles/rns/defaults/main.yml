@@ -1,0 +1,26 @@
+---
+# Reticulum Network Stack hub runtime — shared by boat and VPS hosts.
+# Provides: reticulum user, venv with pinned RNS/LXMF, RNS config,
+# rngit service and the work-document pack/fetch plumbing.
+
+rns_home: /home/reticulum
+rns_venv_path: /home/reticulum/env
+
+# Base pin set; group_vars/boat and group_vars/vps override with the
+# deployed versions (keep pinned, rngit ships inside the rns package)
+rns_venv_packages:
+  - name: rns
+    version: "1.6.2"
+  - name: lxmf
+    version: "1.1.0"
+  - name: websockets
+    version: "16.1.1"
+
+rns_enable_transport: true
+rns_discover_interfaces: false
+rns_loglevel: 4
+
+rns_rngit_execstart: /home/reticulum/env/bin/rngit -v
+rns_rngit_wrapper: false
+
+rns_interfaces: []

@@ -1,0 +1,11 @@
+---
+# rrcpd work-doc shares — boat is the origin (read+write under anchor genesis)
+rrcpd_mode: boat
+rrcpd_node_name: lilleoe-nas
+rrcpd_relations: read,write
+rrcpd_grant_prefix: boat
+rrcpd_boat_root: /mnt/library/reticulum/rngit
+rrcpd_release_dirs: []
+rrcpd_peer: "{{ rrcpd_secrets.rrcpd_vps_destination }}"
+rrcpd_readwrite_paths:
+  - /mnt/library/reticulum/rngit

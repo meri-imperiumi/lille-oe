@@ -1,0 +1,9 @@
+---
+- name: Systemd reload
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart rngit
+  ansible.builtin.systemd:
+    name: rngit.service
+    state: restarted

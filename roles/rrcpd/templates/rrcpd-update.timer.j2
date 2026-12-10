@@ -1,0 +1,10 @@
+[Unit]
+Description=Timer for rrcpd share table regeneration
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

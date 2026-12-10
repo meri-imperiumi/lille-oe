@@ -17,8 +17,8 @@
 - name: Ensure Reticulum Network Stack (RNS) and Dacar are installed
   pip:
     name:
-      - RNS==1.4.2
-      - dacar==1.2.1
+      - RNS==1.6.2
+      - dacar==1.9.1
     executable: pip3
     state: present
     break_system_packages: yes
@@ -239,10 +239,12 @@
   notify: Restart offshore-blogging-system
 
 - name: Install Node.js dependencies
+  # NOTE: 0.6.0 imports @noflo/loader-node at runtime but declares it under
+  # devDependencies, so production-only install breaks the service.
+  # Fix upstream by moving it to dependencies, then restore production=yes.
   npm:
     path: /opt/offshore-blogging-system
     state: present
-    production: yes
   become_user: offshore-blog
   notify: Restart offshore-blogging-system
 

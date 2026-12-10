@@ -12,7 +12,7 @@ infodisplay: deps
 	ansible-playbook -i hosts -l infodisplay playbooks/infodisplay.yml
 
 cloud: deps
-	ansible-playbook -i hosts -l cloud playbooks/cloud.yml
+	ansible-playbook -i hosts -l vps playbooks/cloud.yml
 
 development: deps
 	ansible-playbook -i hosts -l development playbooks/development.yml

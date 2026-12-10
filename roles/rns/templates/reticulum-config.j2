@@ -1,0 +1,30 @@
+# {{ ansible_managed }}
+# Reticulum configuration for {{ inventory_hostname }}.
+# Interface definitions live in group_vars/<boat|vps>/vars.yml.
+
+[reticulum]
+  enable_transport = {{ 'True' if rns_enable_transport else 'False' }}
+  share_instance = Yes
+  instance_name = default
+{% if rns_discover_interfaces | bool %}
+  discover_interfaces = Yes
+{% endif %}
+
+[logging]
+  loglevel = {{ rns_loglevel }}
+
+[interfaces]
+{% for iface in rns_interfaces %}
+  [[{{ iface.name }}]]
+    type = {{ iface.type }}
+{% if iface.rns_name is defined %}
+    name = {{ iface.rns_name }}
+{% endif %}
+{% for key, value in iface.items() if key not in ('name', 'type', 'rns_name') %}
+{% if value is boolean %}
+    {{ key }} = {{ 'Yes' if value else 'No' }}
+{% else %}
+    {{ key }} = {{ value }}
+{% endif %}
+{% endfor %}
+{% endfor %}

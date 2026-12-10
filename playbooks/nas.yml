@@ -1,6 +1,6 @@
 ---
 - name: S/Y Lille Oe NAS
-  hosts: all
+  hosts: boat
   remote_user: pi
   gather_facts: yes
   become: yes
@@ -87,12 +87,29 @@
     - name: Set samba_password
       set_fact:
         samba_password: "{{ nas_secrets.samba_password }}"
+    - name: Load RRCP provisioning secrets
+      set_fact:
+        rrcpd_secrets: "{{ lookup('file', playbook_dir + '/secrets.rrcp.yml') | sops_decrypt }}"
+      delegate_to: localhost
+      tags: always
     - name: Update apt cache
       apt: null
     - name: Set timezone
       timezone:
         name: "{{ timezone }}"
   roles:
+    - role: rns
+      tags: [rns]
+    - role: rrcpd
+      tags: [rrcpd]
+      vars:
+        rrcpd_salt: "{{ rrcpd_secrets.rrcpd_salt }}"
+        rrcpd_owner_public_key: "{{ rrcpd_secrets.rrcpd_anchor_public_key }}"
+        rrcpd_identity_b64: "{{ rrcpd_secrets.rrcpd_boat_identity_b64 }}"
+        rrcpd_grants:
+          read: "{{ rrcpd_secrets.rrcpd_boat_read_grant }}"
+          write: "{{ rrcpd_secrets.rrcpd_boat_write_grant }}"
+          admin: "{{ rrcpd_secrets.rrcpd_boat_admin_grant }}"
     - alphanodes.setup.systemd_timer
     - ansible-role-systemd
   tasks:

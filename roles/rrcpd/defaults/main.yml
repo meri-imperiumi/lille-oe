@@ -1,0 +1,31 @@
+---
+# RRCP sync daemon (rrcpd) — first tenant: rngit work-doc shares.
+# Runs as the reticulum user alongside rngit, using the shared RNS instance.
+# Trust: the fleet Dacar trust anchor pins every node; genesis grants on
+# rrcp:sync:workdocs-* are minted on the anchor machine (never on servers).
+
+rrcpd_spool: /home/reticulum/rrcpd
+
+rrcpd_rrcp_version: "0.3.0"
+rrcpd_dacar_version: "1.9.1"
+
+rrcpd_node_name: "{{ inventory_hostname }}"
+rrcpd_interval: 120
+
+rrcpd_share_prefix: workdocs
+rrcpd_ignore: ".git *.tmp .DS_Store"
+rrcpd_work_bytes: 1048576
+rrcpd_releases_bytes: 52428800
+
+# boat: enumerate .work/.releases under the work-doc tree
+rrcpd_boat_root: ""
+# vps: derive shares from rngit mirror provenance
+rrcpd_rngit_config: /home/reticulum/.rngit/config
+rrcpd_rngit_origin_hash: ""
+rrcpd_release_dirs: []
+
+rrcpd_relations: read
+rrcpd_grant_prefix: ""
+rrcpd_peer: ""
+
+rrcpd_readwrite_paths: []

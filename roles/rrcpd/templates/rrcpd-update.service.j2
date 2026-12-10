@@ -1,0 +1,8 @@
+[Unit]
+Description=Regenerate rrcpd share table from local state
+After=rngit.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart={{ rrcpd_spool }}/generate-config.py --mode {{ rrcpd_mode }} --spool-dir {{ rrcpd_spool }} --venv-bin {{ rns_venv_path | default('/home/reticulum/env') }}/bin --node-name {{ rrcpd_node_name }} --identity-path {{ rrcpd_spool }}/identity --owner-public-key {{ rrcpd_owner_public_key }} --salt {{ rrcpd_salt }} --grants-dir {{ rrcpd_spool }}/grants --grant-prefix {{ rrcpd_grant_prefix }} --relations {{ rrcpd_relations }} --interval {{ rrcpd_interval }} --share-prefix {{ rrcpd_share_prefix }} --ignore "{{ rrcpd_ignore }}" --work-bytes {{ rrcpd_work_bytes }} --releases-bytes {{ rrcpd_releases_bytes }} --owner-uid {{ rrcpd_owner_uid }} --owner-gid {{ rrcpd_owner_gid }}{{ (' --peer ' + rrcpd_peer) if (rrcpd_peer | length > 0) else '' }}{{ (' --boat-root ' + rrcpd_boat_root) if (rrcpd_mode == 'boat') else (' --rngit-config ' + rrcpd_rngit_config + ' --origin-hash ' + rrcpd_rngit_origin_hash + ((' --release-dirs ' + (rrcpd_release_dirs | join(','))) if (rrcpd_release_dirs | length > 0) else '')) if (rrcpd_mode == 'vps') else '' }}

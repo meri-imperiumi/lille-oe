@@ -1,0 +1,32 @@
+# {{ ansible_managed }}
+# rngit server configuration for {{ inventory_hostname }}.
+
+[rngit]
+
+announce_interval = {{ rns_rngit_config.announce_interval }}
+{% if rns_rngit_config.node_name is defined %}
+node_name = {{ rns_rngit_config.node_name }}
+{% endif %}
+record_stats = {{ 'yes' if rns_rngit_config.record_stats | bool else 'no' }}
+{% if rns_rngit_config.mirror_interval is defined %}
+mirror_interval = {{ rns_rngit_config.mirror_interval }}
+{% endif %}
+
+[repositories]
+{% for name, path in rns_rngit_config.repositories.items() %}
+{{ name }} = {{ path }}
+{% endfor %}
+
+[aliases]
+{% for name, identity in rns_rngit_config.aliases.items() %}
+{{ name }} = {{ identity }}
+{% endfor %}
+
+[access]
+{% for group, perms in rns_rngit_config.access.items() %}
+{{ group }} = {{ perms }}
+{% endfor %}
+
+[logging]
+
+loglevel = {{ rns_rngit_config.loglevel | default(4) }}

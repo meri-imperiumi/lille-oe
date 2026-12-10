@@ -1,0 +1,14 @@
+[Unit]
+Description=Reticulum Git Service
+After=default.target
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=3
+User=reticulum
+Group=reticulum
+ExecStart={{ rns_rngit_execstart }}
+
+[Install]
+WantedBy=multi-user.target

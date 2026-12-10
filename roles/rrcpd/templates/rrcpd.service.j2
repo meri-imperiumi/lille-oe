@@ -1,0 +1,21 @@
+[Unit]
+Description=RRCP sync daemon (rrcpd)
+After=network-online.target rngit.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=reticulum
+Group=reticulum
+ExecStartPre={{ rrcpd_spool }}/generate-config.py --mode {{ rrcpd_mode }} --spool-dir {{ rrcpd_spool }} --venv-bin {{ rns_venv_path | default('/home/reticulum/env') }}/bin --node-name {{ rrcpd_node_name }} --identity-path {{ rrcpd_spool }}/identity --owner-public-key {{ rrcpd_owner_public_key }} --salt {{ rrcpd_salt }} --grants-dir {{ rrcpd_spool }}/grants --grant-prefix {{ rrcpd_grant_prefix }} --relations {{ rrcpd_relations }} --interval {{ rrcpd_interval }} --share-prefix {{ rrcpd_share_prefix }} --ignore "{{ rrcpd_ignore }}" --work-bytes {{ rrcpd_work_bytes }} --releases-bytes {{ rrcpd_releases_bytes }} --no-restart{{ (' --peer ' + rrcpd_peer) if (rrcpd_peer | length > 0) else '' }}{{ (' --boat-root ' + rrcpd_boat_root) if (rrcpd_mode == 'boat') else (' --rngit-config ' + rrcpd_rngit_config + ' --origin-hash ' + rrcpd_rngit_origin_hash + ((' --release-dirs ' + (rrcpd_release_dirs | join(','))) if (rrcpd_release_dirs | length > 0) else '')) if (rrcpd_mode == 'vps') else '' }}
+ExecStart={{ rrcpd_spool }}/rrcpd-exec.sh
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths={{ rrcpd_spool }} {{ rrcpd_readwrite_paths | join(' ') }}
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

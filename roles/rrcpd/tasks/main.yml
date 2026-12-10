@@ -1,0 +1,124 @@
+---
+- name: Install rrcp and dacar into the reticulum venv
+  ansible.builtin.pip:
+    name:
+      - "rrcp=={{ rrcpd_rrcp_version }}"
+      - "dacar=={{ rrcpd_dacar_version }}"
+    executable: "{{ rns_venv_path | default('/home/reticulum/env') }}/bin/pip"
+  become: true
+  become_user: reticulum
+  environment:
+    HOME: /home/reticulum
+
+- name: Resolve reticulum uid/gid for generated files
+  ansible.builtin.getent:
+    database: passwd
+    key: reticulum
+
+- name: Record reticulum uid/gid
+  ansible.builtin.set_fact:
+    rrcpd_owner_uid: "{{ getent_passwd['reticulum'][1] }}"
+    rrcpd_owner_gid: "{{ getent_passwd['reticulum'][2] }}"
+
+- name: Ensure rrcpd state directories exist
+  ansible.builtin.file:
+    path: "{{ rrcpd_spool }}/{{ item }}"
+    state: directory
+    owner: reticulum
+    group: reticulum
+    mode: "0700"
+  loop:
+    - spool
+    - grants
+
+- name: Deploy rrcpd node identity
+  ansible.builtin.copy:
+    content: "{{ rrcpd_identity_b64 | b64decode }}"
+    dest: "{{ rrcpd_spool }}/identity"
+    owner: reticulum
+    group: reticulum
+    mode: "0600"
+  no_log: true
+
+- name: Deploy provisioned grant tokens
+  ansible.builtin.copy:
+    content: "{{ rrcpd_grants[item] }}\n"
+    dest: "{{ rrcpd_spool }}/grants/{{ rrcpd_grant_prefix }}-{{ item }}.grant"
+    owner: reticulum
+    group: reticulum
+    mode: "0600"
+  loop: "{{ rrcpd_grants.keys() | list }}"
+  no_log: true
+
+- name: Deploy share config generator
+  ansible.builtin.copy:
+    src: generate-config.py
+    dest: "{{ rrcpd_spool }}/generate-config.py"
+    owner: reticulum
+    group: reticulum
+    mode: "0755"
+
+- name: Generate share config and exec script
+  ansible.builtin.command:
+    cmd: >-
+      {{ rrcpd_spool }}/generate-config.py
+      --mode {{ rrcpd_mode }}
+      --spool-dir {{ rrcpd_spool }}
+      --venv-bin {{ rns_venv_path | default('/home/reticulum/env') }}/bin
+      --node-name {{ rrcpd_node_name }}
+      --identity-path {{ rrcpd_spool }}/identity
+      --owner-public-key {{ rrcpd_owner_public_key }}
+      --salt {{ rrcpd_salt }}
+      --grants-dir {{ rrcpd_spool }}/grants
+      --grant-prefix {{ rrcpd_grant_prefix }}
+      --relations {{ rrcpd_relations }}
+      --interval {{ rrcpd_interval }}
+      --share-prefix {{ rrcpd_share_prefix }}
+      --ignore '{{ rrcpd_ignore }}'
+      --work-bytes {{ rrcpd_work_bytes }}
+      --releases-bytes {{ rrcpd_releases_bytes }}
+      --owner-uid {{ rrcpd_owner_uid }}
+      --owner-gid {{ rrcpd_owner_gid }}
+      --no-restart
+      {{ ('--peer ' + rrcpd_peer) if (rrcpd_peer | length > 0) else '' }}
+      {{ ('--boat-root ' + rrcpd_boat_root) if (rrcpd_mode == 'boat') else ('--rngit-config ' + rrcpd_rngit_config + ' --origin-hash ' + rrcpd_rngit_origin_hash + ((' --release-dirs ' + (rrcpd_release_dirs | join(','))) if (rrcpd_release_dirs | length > 0) else '')) if (rrcpd_mode == 'vps') else '' }}
+  register: rrcpd_generate
+  changed_when: "'changed: True' in rrcpd_generate.stdout"
+  notify: Restart rrcpd
+  become: true
+  become_user: reticulum
+  environment:
+    HOME: /home/reticulum
+
+- name: Deploy rrcpd service
+  ansible.builtin.template:
+    src: rrcpd.service.j2
+    dest: /etc/systemd/system/rrcpd.service
+    mode: "0644"
+  notify:
+    - Systemd reload
+    - Restart rrcpd
+
+- name: Deploy share table update service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - rrcpd-update.service
+    - rrcpd-update.timer
+  notify: Systemd reload
+
+- name: Enable and start rrcpd service
+  ansible.builtin.systemd:
+    name: rrcpd.service
+    state: started
+    enabled: true
+  when: not ansible_check_mode
+
+- name: Enable share table update timer
+  ansible.builtin.systemd:
+    name: rrcpd-update.timer
+    state: started
+    enabled: true
+  when: not ansible_check_mode

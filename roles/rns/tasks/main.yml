@@ -1,0 +1,118 @@
+---
+- name: Ensure reticulum user exists
+  ansible.builtin.user:
+    name: reticulum
+    shell: /bin/bash
+    groups: "{{ rns_user_groups | default(omit) }}"
+    append: true
+
+- name: Ensure python3-venv is installed
+  ansible.builtin.apt:
+    name: python3-venv
+    state: present
+
+- name: Create RNS virtualenv
+  ansible.builtin.command:
+    cmd: python3 -m venv {{ rns_venv_path }}
+  args:
+    creates: "{{ rns_venv_path }}/bin/python"
+  become: true
+  become_user: reticulum
+  environment:
+    HOME: "{{ rns_home }}"
+
+- name: Install pinned RNS stack into virtualenv
+  ansible.builtin.pip:
+    name: "{{ item.name }}=={{ item.version }}"
+    executable: "{{ rns_venv_path }}/bin/pip"
+  loop: "{{ rns_venv_packages }}"
+  loop_control:
+    label: "{{ item.name }}=={{ item.version }}"
+  become: true
+  become_user: reticulum
+  environment:
+    HOME: "{{ rns_home }}"
+
+- name: Ensure RNS config directory exists
+  ansible.builtin.file:
+    path: "{{ rns_home }}/.reticulum"
+    state: directory
+    owner: reticulum
+    group: reticulum
+    mode: "0775"
+
+- name: Deploy RNS configuration
+  ansible.builtin.template:
+    src: reticulum-config.j2
+    dest: "{{ rns_home }}/.reticulum/config"
+    owner: reticulum
+    group: reticulum
+    mode: "0664"
+  notify: Restart rngit
+
+- name: Ensure rngit working directories exist
+  ansible.builtin.file:
+    path: "{{ rns_home }}/{{ item }}"
+    state: directory
+    owner: reticulum
+    group: reticulum
+    mode: "0775"
+  loop:
+    - rngit
+    - rncp
+
+- name: Deploy rngit server configuration
+  ansible.builtin.template:
+    src: rngit-config.j2
+    dest: "{{ rns_home }}/.rngit/config"
+    owner: reticulum
+    group: reticulum
+    mode: "0664"
+  when: rns_rngit_config is defined
+  notify: Restart rngit
+
+- name: Deploy rngit service
+  ansible.builtin.template:
+    src: rngit.service.j2
+    dest: /etc/systemd/system/rngit.service
+    mode: "0644"
+  notify:
+    - Systemd reload
+    - Restart rngit
+
+- name: Enable and start rngit service
+  ansible.builtin.systemd:
+    name: rngit.service
+    state: started
+    enabled: true
+
+- name: Deploy rngit venv wrapper script
+  ansible.builtin.template:
+    src: rngit-bash.j2
+    dest: "{{ rns_home }}/rngit.bash"
+    owner: reticulum
+    group: reticulum
+    mode: "0755"
+  when: rns_rngit_wrapper | bool
+
+- name: Remove rngit venv wrapper script when unused
+  ansible.builtin.file:
+    path: "{{ rns_home }}/rngit.bash"
+    state: absent
+  when: not (rns_rngit_wrapper | bool)
+
+- name: Deploy Signal K position helper for RNode location-tagged announces
+  ansible.builtin.template:
+    src: get_location.py.j2
+    dest: "{{ rns_home }}/get_location.py"
+    owner: reticulum
+    group: reticulum
+    mode: "0755"
+  when: rns_signalk_url is defined
+  notify: Restart rngit
+
+- name: Remove Signal K position helper when not configured
+  ansible.builtin.file:
+    path: "{{ rns_home }}/get_location.py"
+    state: absent
+  when: rns_signalk_url is not defined

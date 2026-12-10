@@ -3,6 +3,12 @@ lille-oe-pi           ansible_ssh_host=192.168.2.105
 lille-oe-nas          ansible_ssh_host=192.168.2.140
 infodisplay           ansible_ssh_host=192.168.2.235
 
+[boat]
+lille-oe-nas           ansible_ssh_host=192.168.2.140
+
+[vps]
+cloud.lille-oe.de
+
 [cloud]
 cloud.lille-oe.de
 

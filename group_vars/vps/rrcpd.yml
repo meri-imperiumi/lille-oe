@@ -1,0 +1,15 @@
+---
+# rrcpd work-doc shares — VPS is a read-only replica, share set derived from
+# rngit mirror provenance (upstream.source hash = the boat rngit node)
+rrcpd_mode: vps
+rrcpd_node_name: cloud-vps
+rrcpd_relations: read
+rrcpd_grant_prefix: vps
+rrcpd_rngit_origin_hash: 3ea5aad068a337670f5bb8073226adb4
+rrcpd_release_dirs:
+  - reticulum-js.releases
+  - dacar.releases
+  - noflo.releases
+rrcpd_peer: ""
+rrcpd_readwrite_paths:
+  - /home/reticulum/rngit

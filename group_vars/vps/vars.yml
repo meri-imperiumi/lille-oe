@@ -1,0 +1,91 @@
+---
+# VPS RNS hub (cloud.lille-oe.de) — consumed by roles/rns
+
+# reticulum needs ssl-cert read access to the letsencrypt key material
+rns_user_groups: ssl-cert
+
+rns_enable_transport: true
+rns_discover_interfaces: false
+rns_loglevel: 4
+
+# Pinned venv stack (rngit/rngcs/git-remote-rns ship inside the rns package)
+rns_venv_packages:
+  - name: rns
+    version: "1.6.2"
+  - name: lxmf
+    version: "1.1.0"
+  - name: websockets
+    version: "16.1.1"
+
+# rngit server configuration (serves the mirrored groups; the boat's flat
+# public tree is mirrored into the noflo/reticulum/uxn groups by rngit itself)
+rns_rngit_config:
+  announce_interval: 360
+  node_name: meri-imperiumi git
+  record_stats: true
+  mirror_interval: 4
+  repositories:
+    internal: /home/reticulum/rngit/internal
+    noflo: /home/reticulum/rngit/noflo
+    signalk: /home/reticulum/rngit/signalk
+    reticulum: /home/reticulum/rngit/reticulum
+    uxn: /home/reticulum/rngit/uxn
+    mirror: /home/reticulum/rngit/mirror
+  aliases:
+    bergie_mba: 76f5abf158d0f40c4e8d37ea0e6766af
+    bergie_phone: 2209d06d193971ab073abeb893334238
+  access:
+    noflo: "r:all, adm:bergie_mba, adm:bergie_phone"
+    signalk: "r:all, adm:bergie_mba, adm:bergie_phone"
+    reticulum: "r:all, adm:bergie_mba, adm:bergie_phone"
+    uxn: "r:all, adm:bergie_mba, adm:bergie_phone"
+    mirror: "r:all, adm:bergie_mba, adm:bergie_phone"
+    internal: "adm:bergie_mba, adm:bergie_phone"
+
+# The systemd unit activates the venv through a wrapper script (keeps
+# git-remote-rns on PATH for git subprocesses spawned by rngit)
+rns_rngit_execstart: /home/reticulum/rngit.bash
+rns_rngit_wrapper: true
+
+rns_interfaces:
+  - name: Default Interface
+    type: AutoInterface
+    enabled: true
+  - name: TCP Server Interface
+    type: TCPServerInterface
+    enabled: true
+    listen_ip: 0.0.0.0
+    listen_port: 4242
+  - name: TCP Server Interface IPv6
+    type: TCPServerInterface
+    enabled: true
+    prefer_ipv6: true
+    device: eth0
+    port: 4242
+  - name: WebSocket Server
+    type: WebSocketServerInterface
+    enabled: true
+    rns_name: WebSocket Server Interface
+    mode: gateway
+    bind_ip: 0.0.0.0
+    bind_port: 443
+    bitrate: 10000000
+    ssl: true
+    certfile: /etc/letsencrypt/live/cloud.lille-oe.de/fullchain.pem
+    keyfile: /etc/letsencrypt/live/cloud.lille-oe.de/privkey.pem
+  - name: Beleth RNS Hub
+    type: TCPClientInterface
+    enabled: true
+    target_host: rns.beleth.net
+    target_port: 4242
+  - name: Helsinki_IP_RNS_Node
+    type: BackboneInterface
+    enabled: true
+    remote: rns.artdaw.com
+    target_port: 4242
+  - name: Berlin IPv4
+    type: BackboneInterface
+    enabled: true
+    remote: 82.165.27.170
+    target_port: 443
+    transport_identity: 226849a1caffd1f15946a51768f3366e

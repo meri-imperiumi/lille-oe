@@ -1,6 +1,6 @@
 ---
 - name: S/Y Lille Oe Cloud Server
-  hosts: cloud
+  hosts: vps
   become: yes
 
   pre_tasks:
@@ -8,6 +8,11 @@
       set_fact:
         cloud_secrets: "{{ lookup('file', playbook_dir + '/secrets.cloud.yml') | sops_decrypt }}"
       delegate_to: localhost
+    - name: Load RRCP provisioning secrets
+      set_fact:
+        rrcpd_secrets: "{{ lookup('file', playbook_dir + '/secrets.rrcp.yml') | sops_decrypt }}"
+      delegate_to: localhost
+      tags: always
     - name: Set cloud server variables
       set_fact:
         github_deploy_key: "{{ cloud_secrets.github_deploy_key }}"
@@ -33,6 +38,16 @@
         break_system_packages: yes
 
   roles:
+    - role: rns
+      tags: [rns]
+    - role: rrcpd
+      tags: [rrcpd]
+      vars:
+        rrcpd_salt: "{{ rrcpd_secrets.rrcpd_salt }}"
+        rrcpd_owner_public_key: "{{ rrcpd_secrets.rrcpd_anchor_public_key }}"
+        rrcpd_identity_b64: "{{ rrcpd_secrets.rrcpd_vps_identity_b64 }}"
+        rrcpd_grants:
+          read: "{{ rrcpd_secrets.rrcpd_vps_read_grant }}"
     - role: bergie-dotfiles
       vars:
         dotfiles_user: bergie

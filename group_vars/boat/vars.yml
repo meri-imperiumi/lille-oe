@@ -1,0 +1,97 @@
+---
+# Boat RNS hub (lille-oe-nas) — consumed by roles/rns
+
+# reticulum needs dialout for the RNode LoRa interface
+rns_user_groups: dialout
+
+rns_enable_transport: true
+rns_discover_interfaces: true
+rns_loglevel: 4
+
+# Pinned venv stack (rngit/rngcs/git-remote-rns ship inside the rns package).
+# rfed was originally deployed as a prebuilt 0.1.0 binary; upgrade to a newer
+# release deliberately.
+rns_venv_packages:
+  - name: rns
+    version: "1.6.2"
+  - name: lxmf
+    version: "1.1.0"
+  - name: websockets
+    version: "16.1.1"
+  - name: rfed
+    version: "0.1.0"
+
+# The unit runs rngit directly from the venv
+rns_rngit_execstart: /home/reticulum/env/bin/rngit -v
+rns_rngit_wrapper: false
+
+# Signal K runs on the onboard computer, not the NAS; the RNode interface
+# reads the vessel position from it for location-tagged announces
+rns_signalk_url: http://192.168.2.105/signalk/v1/api/vessels/self/navigation/position
+
+# rngit server configuration (serves the public repo tree; work docs sync
+# separately via rrcpd)
+rns_rngit_config:
+  announce_interval: 360
+  record_stats: true
+  repositories:
+    internal: /home/reticulum/rngit/internal
+    public: /mnt/library/reticulum/rngit
+  aliases:
+    bergie_mba: 76f5abf158d0f40c4e8d37ea0e6766af
+    bergie_termux: 2209d06d193971ab073abeb893334238
+    pi_termux: 6e82ed757d7511401c8270831480ba5d
+    pi_mba: d9aa0558ff0241bd6dd86ab7b6e22833
+    bergie_development: 2afd0638e41ee61d5c90bc006cf6392f
+    pi_development: c31529eaab9e1e71d977ad4222e823fd
+    signalk: a2179c9c374d6eee480ceabcb7df3254
+  access:
+    public: "r:all, adm:bergie_mba, adm:bergie_termux, p:pi_termux, i:pi_termux, p:pi_mba, i:pi_mba, rw:bergie_development, p:pi_development, i:pi_development"
+    internal: "adm:bergie_mba, adm:bergie_termux, rw:bergie_development, i:pi_termux, i:pi_mba, i:pi_development, r:pi_termux, r:pi_mba, r:pi_development, p:pi_termux, p:pi_mba, p:pi_development"
+
+rns_interfaces:
+  - name: Default Interface
+    type: AutoInterface
+    enabled: true
+  - name: TCP Server Interface
+    type: TCPServerInterface
+    enabled: true
+    listen_ip: 0.0.0.0
+    listen_port: 4242
+  - name: RNode LoRa Interface
+    type: RNodeInterface
+    mode: roaming
+    enabled: true
+    port: /dev/ttyUSB0
+    frequency: 869463000
+    txpower: 7
+    bandwidth: 125000
+    spreadingfactor: 8
+    codingrate: 5
+    discoverable: false
+    discovery_name: meri-imperiumi
+    location_cmd: /home/reticulum/get_location.py
+  - name: Lille Oe Cloud
+    type: TCPClientInterface
+    mode: boundary
+    enabled: true
+    target_host: cloud.lille-oe.de
+    target_port: 4242
+  - name: Beleth RNS Hub
+    type: TCPClientInterface
+    mode: boundary
+    enabled: true
+    target_host: rns.beleth.net
+    target_port: 4242
+  - name: Helsinki_IP_RNS_Node
+    type: BackboneInterface
+    mode: boundary
+    enabled: true
+    remote: rns.artdaw.com
+    target_port: 4242
+  - name: Swiss RNS
+    type: BackboneInterface
+    enabled: true
+    remote: swiss-rns.cl0ud.ch
+    target_port: 4242
+    transport_identity: e9af7b10dacee2e92cebcecd31de0103
