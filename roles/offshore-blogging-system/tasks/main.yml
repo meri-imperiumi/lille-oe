@@ -239,12 +239,13 @@
   notify: Restart offshore-blogging-system
 
 - name: Install Node.js dependencies
-  # NOTE: 0.6.0 imports @noflo/loader-node at runtime but declares it under
-  # devDependencies, so production-only install breaks the service.
-  # Fix upstream by moving it to dependencies, then restore production=yes.
+  # production-only again from 0.6.1: upstream moved @noflo/loader-node to
+  # dependencies (0.6.0 shipped it under devDependencies while the cloud
+  # server imports it at runtime)
   npm:
     path: /opt/offshore-blogging-system
     state: present
+    production: yes
   become_user: offshore-blog
   notify: Restart offshore-blogging-system
 
