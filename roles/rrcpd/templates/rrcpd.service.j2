@@ -11,10 +11,11 @@ ExecStartPre={{ rrcpd_spool }}/generate-config.py --mode {{ rrcpd_mode }} --spoo
 ExecStart={{ rrcpd_spool }}/rrcpd-exec.sh
 Restart=always
 RestartSec=5
+Environment=PYTHONUNBUFFERED=1
 NoNewPrivileges=true
 ProtectSystem=full
 ProtectHome=read-only
-ReadWritePaths={{ rrcpd_spool }} {{ rrcpd_readwrite_paths | join(' ') }}
+ReadWritePaths={{ rrcpd_spool }} {{ rns_home | default('/home/reticulum') }}/.reticulum {{ rrcpd_readwrite_paths | join(' ') }}
 PrivateTmp=true
 
 [Install]

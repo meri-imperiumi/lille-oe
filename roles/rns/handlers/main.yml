@@ -7,3 +7,12 @@
   ansible.builtin.systemd:
     name: rngit.service
     state: restarted
+
+- name: Restart rrcpd alongside rngit
+  # rrcpd attaches to the rngit-hosted shared RNS instance; with
+  # static_transport_identity it survives restarts, but a fresh restart
+  # keeps link state cleanly re-established
+  ansible.builtin.systemd:
+    name: rrcpd.service
+    state: restarted
+  when: rns_restart_rrcpd | default(false) | bool

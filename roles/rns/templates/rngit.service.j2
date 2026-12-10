@@ -10,6 +10,7 @@ User=reticulum
 Group=reticulum
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+Environment=PYTHONUNBUFFERED=1
 ExecStart={{ rns_rngit_execstart }}
 
 [Install]

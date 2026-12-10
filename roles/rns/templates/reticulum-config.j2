@@ -6,6 +6,10 @@
   enable_transport = {{ 'True' if rns_enable_transport else 'False' }}
   share_instance = Yes
   instance_name = default
+  # persist the transport identity so the shared instance's RPC key survives
+  # restarts; without this every rngit restart permanently breaks RPC auth
+  # for attached clients (rrcpd, lxmd, rncp)
+  static_transport_identity = True
 {% if rns_discover_interfaces | bool %}
   discover_interfaces = Yes
 {% endif %}

@@ -48,6 +48,7 @@
         rrcpd_identity_b64: "{{ rrcpd_secrets.rrcpd_vps_identity_b64 }}"
         rrcpd_grants:
           read: "{{ rrcpd_secrets.rrcpd_vps_read_grant }}"
+          write: "{{ rrcpd_secrets.rrcpd_vps_write_grant }}"
     - role: bergie-dotfiles
       vars:
         dotfiles_user: bergie

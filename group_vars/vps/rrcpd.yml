@@ -3,7 +3,10 @@
 # rngit mirror provenance (upstream.source hash = the boat rngit node)
 rrcpd_mode: vps
 rrcpd_node_name: cloud-vps
-rrcpd_relations: read
+# write is needed for the no_ack reply-manifest handshake (the VPS
+# originates manifests for its replica state; divergence resolves via the
+# §6.2 conflict rules)
+rrcpd_relations: read,write
 rrcpd_grant_prefix: vps
 rrcpd_rngit_origin_hash: 3ea5aad068a337670f5bb8073226adb4
 rrcpd_release_dirs:
